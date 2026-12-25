@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>跨年倒计时</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@200;300;400;500&display=swap">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(120% 90% at 50% 112%, rgba(255,140,86,.18), transparent 62%),
+      radial-gradient(95% 75% at 8% 6%, rgba(112,92,255,.24), transparent 64%),
+      radial-gradient(85% 65% at 92% 2%, rgba(0,178,255,.16), transparent 60%),
+      #05060a;
+    color:#fff;
+    font-family:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 背景光晕缓慢呼吸 */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:-10%;
+    background:
+      radial-gradient(45% 40% at 50% 78%, rgba(255,166,112,.16), transparent 70%),
+      radial-gradient(40% 36% at 22% 26%, rgba(130,110,255,.16), transparent 70%);
+    filter:blur(24px);
+    animation:breathe 14s ease-in-out infinite alternate;
+    pointer-events:none;
+  }
+  @keyframes breathe{
+    from{opacity:.65;transform:scale(1)}
+    to{opacity:1;transform:scale(1.06)}
+  }
+
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:2}
+
+  .stage{position:relative;z-index:3;width:100%;padding:0 6vw;text-align:center}
+
+  .view{display:none;flex-direction:column;align-items:center}
+  .view.on{display:flex;animation:fadeIn .8s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .eyebrow{
+    font-size:clamp(.72rem,1.5vw,.9rem);
+    letter-spacing:.42em;
+    text-indent:.42em;
+    font-weight:400;
+    color:rgba(255,255,255,.5);
+    margin-bottom:clamp(26px,5vh,54px);
+  }
+  .eyebrow b{font-weight:500;color:rgba(255,255,255,.82)}
+
+  .clock{display:flex;align-items:flex-start;justify-content:center;gap:clamp(6px,2vw,22px)}
+  .field{display:flex;flex-direction:column;align-items:center}
+  .num{
+    font-size:clamp(2.9rem,12.5vw,8.4rem);
+    line-height:1;
+    font-weight:200;
+    letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum" 1;
+    background:linear-gradient(180deg,#ffffff 0%,#e8ecf6 46%,#a9b4cc 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+  }
+  .cap{
+    margin-top:clamp(10px,1.8vh,18px);
+    font-size:clamp(.6rem,1.2vw,.72rem);
+    letter-spacing:.34em;
+    text-indent:.34em;
+    font-weight:400;
+    color:rgba(255,255,255,.38);
+  }
+  .sep{
+    font-size:clamp(2.9rem,12.5vw,8.4rem);
+    line-height:1;
+    font-weight:200;
+    color:rgba(255,255,255,.16);
+    transform:translateY(.02em);
+  }
+  .tick{animation:tick .5s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes tick{
+    from{opacity:.28;transform:translateY(-.06em)}
+    to{opacity:1;transform:none}
+  }
+
+  .meta{
+    margin-top:clamp(30px,5.5vh,58px);
+    font-size:clamp(.8rem,1.6vw,.95rem);
+    font-weight:300;
+    color:rgba(255,255,255,.56);
+    letter-spacing:.06em;
+  }
+  .meta .dot{margin:0 .55em;color:rgba(255,255,255,.26)}
+
+  .track{
+    margin:clamp(26px,4.5vh,44px) auto 0;
+    width:clamp(190px,42vw,420px);
+    height:2px;
+    border-radius:2px;
+    background:rgba(255,255,255,.1);
+    overflow:hidden;
+  }
+  .track i{
+    display:block;
+    height:100%;
+    width:0;
+    border-radius:2px;
+    background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,196,150,.95));
+    box-shadow:0 0 12px rgba(255,190,140,.5);
+    transition:width .4s linear;
+  }
+  .sub{
+    margin-top:14px;
+    font-size:clamp(.68rem,1.3vw,.78rem);
+    font-weight:300;
+    letter-spacing:.14em;
+    color:rgba(255,255,255,.34);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* 跨年瞬间 */
+  .bigyear{
+    font-size:clamp(5.4rem,22vw,14rem);
+    line-height:.95;
+    font-weight:200;
+    letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#ffffff,#ffd9b8 70%,#ffb27a);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    animation:fadeIn 1.1s ease both;
+  }
+  .wish{
+    margin-top:clamp(16px,3vh,30px);
+    font-size:clamp(1.5rem,4.6vw,2.6rem);
+    font-weight:200;
+    letter-spacing:.34em;
+    text-indent:.34em;
+    color:#fff;
+    animation:fadeIn 1.1s .15s ease both;
+  }
+  .wish-en{
+    margin-top:18px;
+    font-size:clamp(.68rem,1.3vw,.8rem);
+    letter-spacing:.34em;
+    text-indent:.34em;
+    color:rgba(255,255,255,.4);
+    animation:fadeIn 1.1s .3s ease both;
+  }
+  @media (max-width:360px){
+    .clock{gap:4px}
+    .cap{letter-spacing:.2em;text-indent:.2em}
+  }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<main class="stage">
+  <!-- ===== 视图：倒计时 ===== -->
+  <section class="view on" id="countView">
+    <p class="eyebrow">距离 <b id="targetYear">2027</b> 还有</p>
+    <div class="clock" aria-live="off">
+      <div class="field"><span class="num" id="d">--</span><span class="cap">天</span></div>
+      <span class="sep">:</span>
+      <div class="field"><span class="num" id="h">--</span><span class="cap">时</span></div>
+      <span class="sep">:</span>
+      <div class="field"><span class="num" id="m">--</span><span class="cap">分</span></div>
+      <span class="sep">:</span>
+      <div class="field"><span class="num" id="s">--</span><span class="cap">秒</span></div>
+    </div>
+    <p class="meta" id="meta"></p>
+    <div class="track"><i id="bar"></i></div>
+    <p class="sub" id="sub"></p>
+  </section>
+
+  <!-- ===== 视图：跨年 ===== -->
+  <section class="view" id="happyView">
+    <div class="bigyear" id="happyYear">2027</div>
+    <div class="wish">新年快乐</div>
+    <div class="wish-en">HAPPY NEW YEAR</div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  var target, isHappy = false, lastSec = -1, rafId = null;
+  var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  function init() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var jan1 = new Date(y, 0, 1, 0, 0, 0, 0);
+    // 新年当天 24 小时内直接进入庆祝态
+    if (now >= jan1 && now - jan1 < 86400000) {
+      isHappy = true;
+      target = jan1;
+    } else {
+      target = new Date(y + 1, 0, 1, 0, 0, 0, 0);
+    }
+  }
+
+  function paintMeta() {
+    var ty = target.getFullYear();
+    $('targetYear').textContent = ty;
+    $('meta').innerHTML =
+      ty + ' 年 1 月 1 日<span class="dot">·</span>' + WEEK[target.getDay()] +
+      '<span class="dot">·</span>00:00';
+  }
+
+  function paintYearProgress() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var start = new Date(y, 0, 1, 0, 0, 0, 0);
+    var end = new Date(y + 1, 0, 1, 0, 0, 0, 0);
+    var pct = ((now - start) / (end - start)) * 100;
+    if (pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
+    $('bar').style.width = pct.toFixed(2) + '%';
+    $('sub').textContent = y + ' 已走过 ' + pct.toFixed(1) + '%';
+  }
+
+  function setNum(el, val) {
+    if (el.textContent === val) return;
+    el.textContent = val;
+    el.classList.remove('tick');
+    void el.offsetWidth; // 重启动画
+    el.classList.add('tick');
+  }
+
+  function showHappy() {
+    isHappy = true;
+    $('happyYear').textContent = target.getFullYear();
+    $('countView').classList.remove('on');
+    $('happyView').classList.add('on');
+    burst(150);
+    setTimeout(function () { burst(120); }, 1300);
+    setTimeout(function () { burst(90); }, 2900);
+  }
+
+  function tick() {
+    if (isHappy) return;
+    var now = new Date();
+    var diff = target - now;
+    if (diff <= 0) { showHappy(); return; }
+
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff / 3600000) % 24;
+    var m = Math.floor(diff / 60000) % 60;
+    var s = Math.floor(diff / 1000) % 60;
+
+    setNum($('d'), pad(d));
+    setNum($('h'), pad(h));
+    setNum($('m'), pad(m));
+    if (s !== lastSec) { lastSec = s; setNum($('s'), pad(s)); }
+    paintYearProgress();
+  }
+
+  /* ---------- 礼花粒子 ---------- */
+  var canvas = $('fx'), ctx = canvas.getContext('2d'), W = 0, H = 0, dpr = 1, parts = [];
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.width = Math.floor(window.innerWidth * dpr);
+    H = canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function burst(n) {
+    var colors = ['#ffffff', '#ffd7a8', '#b9c7ff', '#ffb3c7', '#a8ffe1', '#ffe89a'];
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+      var sp = (0.35 + Math.random() * 0.85) * 13 * dpr;
+      parts.push({
+        x: W * 0.5 + (Math.random() - 0.5) * W * 0.18,
+        y: H * 0.46,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        r: (1.1 + Math.random() * 2.2) * dpr,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.22,
+        life: 1,
+        color: colors[(Math.random() * colors.length) | 0]
+      });
+    }
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.vy += 0.17 * dpr;
+      p.vx *= 0.994;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= 0.0042;
+    }
+    parts = parts.filter(function (p) { return p.life > 0 && p.y < H + 60 * dpr; });
+
+    for (var j = 0; j < parts.length; j++) {
+      var q = parts[j];
+      ctx.save();
+      ctx.globalAlpha = Math.max(q.life, 0);
+      ctx.translate(q.x, q.y);
+      ctx.rotate(q.rot);
+      ctx.fillStyle = q.color;
+      ctx.fillRect(-q.r, -q.r * 0.42, q.r * 2, q.r * 0.84);
+      ctx.restore();
+    }
+
+    if (parts.length) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+      ctx.clearRect(0, 0, W, H);
+    }
+  }
+
+  /* ---------- 启动 ---------- */
+  init();
+  paintMeta();
+  if (isHappy) {
+    $('happyYear').textContent = target.getFullYear();
+    $('countView').classList.remove('on');
+    $('happyView').classList.add('on');
+    burst(160);
+  } else {
+    tick();
+  }
+  setInterval(tick, 200);
+})();
+</script>
+</body>
+</html>
